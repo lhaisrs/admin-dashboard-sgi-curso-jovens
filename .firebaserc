@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "sgi-portugal-jovens-curso"
+  },
+  "targets": {
+    "sgi-portugal-jovens-curso": {
+      "hosting": {
+        "admin": [
+          "admin-sgi-potugal-jovens-curso"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
