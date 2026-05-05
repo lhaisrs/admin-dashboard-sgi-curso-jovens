@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -13,6 +13,7 @@ import { AuthService } from '../services/auth.service';
     selector: 'app-layout',
     imports: [
         RouterOutlet,
+        RouterLink,
         MatSidenavModule,
         MatToolbarModule,
         MatButtonModule,
@@ -28,7 +29,7 @@ import { AuthService } from '../services/auth.service';
     </div>
 
     <button mat-button routerLink="/dashboard">
-      Dashboard
+      Lista de Inscrições
     </button>
 
     <button mat-button (click)="logout()">

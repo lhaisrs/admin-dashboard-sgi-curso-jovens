@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { MatTableModule } from '@angular/material/table';
@@ -7,21 +7,24 @@ import { MatButtonModule } from '@angular/material/button';
 
 import { RegistrationService } from '../../services/registration.service';
 import { CommonModule } from '@angular/common';
+import { Registration } from '../../models/registration';
+import { MatIconModule } from "@angular/material/icon";
 
 @Component({
-    standalone: true,
-    imports: [
-        CommonModule,
-        MatTableModule,
-        MatCardModule,
-        MatButtonModule
-    ],
-    template: `
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatTableModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule
+  ],
+  template: `
     <div class="dashboard">
 
   <div class="header">
     <h2>Inscrições</h2>
-    <span class="total">Total: {{ data.length }}</span>
+    <span class="total">Total: {{ data?.length || 0 }}</span>
   </div>
 
   <mat-card class="table-card">
@@ -30,19 +33,38 @@ import { CommonModule } from '@angular/common';
 
       <ng-container matColumnDef="nome">
         <th mat-header-cell *matHeaderCellDef> Nome </th>
-        <td mat-cell *matCellDef="let el"> {{ el.nome }} </td>
+        <td mat-cell *matCellDef="let el"> {{ el.name }} </td>
       </ng-container>
 
-      <ng-container matColumnDef="email">
-        <th mat-header-cell *matHeaderCellDef> Email </th>
-        <td mat-cell *matCellDef="let el"> {{ el.email }} </td>
+      <ng-container matColumnDef="area">
+        <th mat-header-cell *matHeaderCellDef> Área </th>
+        <td mat-cell *matCellDef="let el"> {{ el.organization.area }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="department">
+        <th mat-header-cell *matHeaderCellDef> Departamento </th>
+        <td mat-cell *matCellDef="let el"> {{ el.department }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef> Data de Criação </th>
+        <td mat-cell *matCellDef="let el"> {{ el.createdAt | date: 'dd/MM/yyyy' }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="comprovativo">
+        <th mat-header-cell *matHeaderCellDef> Comprovativo </th>
+        <td mat-cell *matCellDef="let el">
+          <button mat-icon-button color="primary" (click)="openComprovativo(el.receiptUrl)">
+            <mat-icon>download</mat-icon>
+          </button>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="acoes">
         <th mat-header-cell *matHeaderCellDef> </th>
         <td mat-cell *matCellDef="let el">
-          <button mat-stroked-button color="primary" (click)="ver(el.id)">
-            Ver
+          <button mat-stroked-button color="primary" (click)="details(el.id)">
+            Visualizar
           </button>
         </td>
       </ng-container>
@@ -52,15 +74,17 @@ import { CommonModule } from '@angular/common';
 
     </table>
 
-    <div *ngIf="data.length === 0" class="empty">
-      Nenhuma inscrição realizada!
-    </div>
+    @if(!data?.length) {
+      <div class="empty">
+        Nenhuma inscrição realizada!
+      </div>
+    }
 
   </mat-card>
 
 </div>
   `,
-    styles: [`
+  styles: [`
     .dashboard {
   max-width: 1100px;
   margin: 0 auto;
@@ -102,20 +126,26 @@ th {
 }
   `]
 })
-export class DashboardComponent {
-    data: any[] = [];
-    cols = ['nome', 'email', 'acoes'];
+export class DashboardComponent implements OnInit {
+  data!: Registration[];
+  cols = ['nome', 'area', 'department', 'createdAt', 'comprovativo', 'acoes'];
 
-    constructor(
-        private service: RegistrationService,
-        private router: Router
-    ) {
-        this.service.getRegistrations().subscribe((res: any) => {
-            this.data = res;
-        });
-    }
+  constructor(
+    private service: RegistrationService,
+    private router: Router
+  ) { }
 
-    ver(id: string) {
-        this.router.navigate(['/registration', id]);
-    }
+  ngOnInit() {
+    this.service.getRegistrations().subscribe((res) => {
+      this.data = res;
+    });
+  }
+
+  details(id: string) {
+    this.router.navigate(['/registration', id]);
+  }
+
+  openComprovativo(url: string) {
+    window.open(url, '_blank');
+  }
 }
