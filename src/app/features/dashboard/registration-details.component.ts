@@ -90,12 +90,27 @@ import { MatIconModule } from '@angular/material/icon';
           <span class="value">{{ registration.responsibility }}</span>
         </div>
 
+        <div class="item">
+          <span class="label">Status da Inscrição</span>
+          <span class="value">{{ registration.status ? 'Confirmada' : 'Ainda não confirmada' }}</span>
+        </div>
+
       </div>
 
       <div class="actions">
         <button mat-raised-button color="accent" (click)="verComprovativo()">
           Ver comprovativo
         </button>
+        @if(!registration.status) {
+          <button
+            mat-raised-button
+            color="secundary"
+            class="confirm-btn"
+            (click)="confirmarInscricao()"
+          >
+            Confirmar inscrição
+          </button>
+      }
       </div>
 
     </mat-card>
@@ -155,6 +170,13 @@ import { MatIconModule } from '@angular/material/icon';
   display: flex;
   gap: 12px;
 }
+
+.confirm-btn {
+  background-color: #46a35e;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 `]
 })
 export class RegistrationDetailComponent implements OnInit {
@@ -163,7 +185,7 @@ export class RegistrationDetailComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private service: RegistrationService
-  ) {}
+  ) { }
 
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id')!;
@@ -174,5 +196,9 @@ export class RegistrationDetailComponent implements OnInit {
 
   verComprovativo() {
     window.open(this.registration.receiptUrl, '_blank');
+  }
+
+  confirmarInscricao() {
+    
   }
 }

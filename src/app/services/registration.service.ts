@@ -33,7 +33,8 @@ export class RegistrationService {
     return docData(ref, { idField: 'id' }).pipe(
       map((item: any) => ({
         ...item,
-        createdAt: item.createdAt?.toDate()
+        createdAt: item.createdAt?.toDate(),
+        status: item.status ?? false
       }))
     );
   }

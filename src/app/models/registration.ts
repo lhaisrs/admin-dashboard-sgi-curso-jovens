@@ -12,4 +12,5 @@ export interface Registration {
   receiptUrl: string;
   responsibility?: string;
   email?: string;
+  status?: boolean;
 }
