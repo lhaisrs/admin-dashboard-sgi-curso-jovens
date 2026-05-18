@@ -69,13 +69,18 @@ import { MatIconModule } from '@angular/material/icon';
         </div>
 
         <div class="item full">
+          <span class="label">NIF</span>
+          <span class="value">{{ registration.nif }}</span>
+        </div>
+
+        <div class="item full">
           <span class="label">Restrições Alimentares</span>
-          <span class="value">{{ registration.foodRestrictions }}</span>
+          <span class="value">{{ registration.foodRestrictions || '—' }}</span>
         </div>
 
         <div class="item">
           <span class="label">Determinação</span>
-          <span class="value">{{ registration.determination }}</span>
+          <span class="value">{{ registration.determination || '—' }}</span>
         </div>
 
         <div class="item">

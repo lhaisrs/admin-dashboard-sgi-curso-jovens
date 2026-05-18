@@ -106,6 +106,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
         <td mat-cell *matCellDef="let el"> {{ el.createdAt | date: 'dd/MM/yyyy' }} </td>
       </ng-container>
 
+      <ng-container matColumnDef="nif">
+        <th mat-header-cell *matHeaderCellDef>NIF</th>
+        <td mat-cell *matCellDef="let el">{{ el.nif }}</td>
+      </ng-container>
+
        <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef> Status </th>
         <td mat-cell *matCellDef="let el">
@@ -282,7 +287,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 export class DashboardComponent implements OnInit {
   data!: Registration[];
   filteredData!: Registration[];
-  cols = ['nome', 'area', 'department', 'createdAt', 'status', 'comprovativo', 'acoes'];
+  cols = ['nome', 'area', 'department', 'createdAt', 'nif', 'status', 'comprovativo', 'acoes'];
   areas = ['Area 1', 'Area 2', 'Area 3', 'Area 4'];
   departments = ['Jovens Mulheres', 'Jovens Homens'];
 

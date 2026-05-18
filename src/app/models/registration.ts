@@ -13,4 +13,5 @@ export interface Registration {
   responsibility?: string;
   email?: string;
   status?: boolean;
+  nif?: string;
 }
