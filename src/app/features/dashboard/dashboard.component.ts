@@ -481,6 +481,7 @@ export class DashboardComponent implements OnInit {
         'Departamento',
         'NIF',
         'Valor Pago',
+        'Valor a Pagar',
         'Status'
       ]],
       body: rows
