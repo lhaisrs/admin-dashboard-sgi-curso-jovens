@@ -14,4 +14,6 @@ export interface Registration {
   email?: string;
   status?: boolean;
   nif?: string;
+  paidValue?: number;
+  valueToPay?: number;
 }

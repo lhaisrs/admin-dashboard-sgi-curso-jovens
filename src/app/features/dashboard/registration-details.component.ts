@@ -8,10 +8,15 @@ import { RegistrationService } from '../../services/registration.service';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 
+import { Firestore, doc, updateDoc } from '@angular/fire/firestore';
+import { FormsModule } from '@angular/forms';
+import { Registration } from '../../models/registration';
+
 @Component({
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     MatCardModule,
     MatButtonModule,
     MatIconModule
@@ -100,6 +105,77 @@ import { MatIconModule } from '@angular/material/icon';
           <span class="value">{{ registration.status ? 'Confirmada' : 'Ainda não confirmada' }}</span>
         </div>
 
+        <div class="item">
+          <span class="label">Valor Pago</span>
+            @if(!editingPaidValue) {
+
+            <div class="editable-row">
+
+              <span class="value">
+                {{ registration.paidValue ? (registration.paidValue | currency:'EUR':'symbol') : '0,00 €' }}
+              </span>
+
+              <button mat-icon-button (click)="editingPaidValue = true">
+                <mat-icon>edit</mat-icon>
+              </button>
+
+            </div>
+
+          } @else {
+
+          <div class="editable-row">
+
+            <input
+              type="number"
+              [(ngModel)]="this.paidValue"
+              class="edit-input"
+            />
+
+            <button mat-icon-button color="primary" (click)="savePaidValue()">
+              <mat-icon>check</mat-icon>
+            </button>
+
+          </div>
+
+      }
+
+        </div>
+
+        <div class="item">
+          <span class="label">Valor que Falta Pagar</span>
+          @if(!editingValueToPay) {
+
+            <div class="editable-row">
+
+              <span class="value">
+                {{ registration.valueToPay ? (registration.valueToPay | currency:'EUR':'symbol') : '0,00 €' }}
+              </span>
+
+              <button mat-icon-button (click)="editingValueToPay = true">
+                <mat-icon>edit</mat-icon>
+              </button>
+
+            </div>
+
+          } @else {
+
+          <div class="editable-row">
+
+            <input
+              type="number"
+              [(ngModel)]="this.valueToPay"
+              class="edit-input"
+            />
+
+            <button mat-icon-button color="primary" (click)="saveValueToPay()">
+              <mat-icon>check</mat-icon>
+            </button>
+
+          </div>
+
+      }
+        </div>
+
       </div>
 
       <div class="actions">
@@ -182,20 +258,51 @@ import { MatIconModule } from '@angular/material/icon';
   align-items: center;
   gap: 6px;
 }
+
+.editable-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-input {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+
+  padding: 6px 10px;
+
+  width: 120px;
+
+  font-size: 14px;
+}
+
+.edit-input:focus {
+  outline: none;
+  border-color: #5f2c82;
+}
 `]
 })
 export class RegistrationDetailComponent implements OnInit {
-  registration: any;
+  registration!: Registration;
+
+  editingPaidValue = false;
+  editingValueToPay = false;
+
+  paidValue = 0;
+  valueToPay = 0;
 
   constructor(
     private route: ActivatedRoute,
-    private service: RegistrationService
+    private service: RegistrationService,
+    private firestore: Firestore
   ) { }
 
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id')!;
     this.service.getRegistrationById(id).subscribe((res) => {
       this.registration = res;
+      this.paidValue = res.paidValue || 0;
+      this.valueToPay = res.valueToPay || 0; 
     });
   }
 
@@ -203,7 +310,35 @@ export class RegistrationDetailComponent implements OnInit {
     window.open(this.registration.receiptUrl, '_blank');
   }
 
-  confirmarInscricao() {
-    
+  confirmarInscricao() {}
+
+  async savePaidValue() {
+    const ref = doc(
+      this.firestore,
+      `registrations/${this.registration.id}`
+    );
+
+    await updateDoc(ref, {
+      paidValue: this.paidValue
+    });
+
+    this.registration.paidValue = this.paidValue;
+
+    this.editingPaidValue = false;
+  }
+
+  async saveValueToPay() {
+    const ref = doc(
+      this.firestore,
+      `registrations/${this.registration.id}`
+    );
+
+    await updateDoc(ref, {
+      valueToPay: this.valueToPay
+    });
+
+    this.registration.valueToPay = this.valueToPay;
+
+    this.editingValueToPay = false;
   }
 }

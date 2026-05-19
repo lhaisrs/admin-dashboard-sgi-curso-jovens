@@ -34,7 +34,9 @@ export class RegistrationService {
       map((item: any) => ({
         ...item,
         createdAt: item.createdAt?.toDate(),
-        status: item.status ?? false
+        status: item.status ?? false,
+        paidValue: item.paidValue ?? 0,
+        valueToPay: item.valueToPay ?? 0
       }))
     );
   }

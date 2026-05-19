@@ -13,6 +13,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
 @Component({
   standalone: true,
   imports: [
@@ -30,10 +35,33 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
   <div class="header">
     <h2>Inscrições</h2>
-    <span class="total">Total: {{ data?.length || 0 }}</span>
+    <div class="header-total">
+      <span class="total">Total: {{ data?.length || 0 }}</span>
+      <span class="total">Valor Total Pago: {{ getTotalPaid() | currency: 'EUR':'symbol' }}</span>
+    </div>
   </div>
 
   <mat-card class="table-card">
+
+    <div class="export-actions">
+
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="exportExcel()"
+        >
+            Exportar Excel
+        </button>
+
+        <button
+          mat-raised-button
+          color="accent"
+          (click)="exportPdf()"
+        >
+          Exportar PDF
+        </button>
+
+      </div>
 
     <div class="filters-wrapper">
 
@@ -80,7 +108,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
           </button>
 
       </div>
-
     </div>
   </div>
 
@@ -111,7 +138,13 @@ import { MatTooltipModule } from '@angular/material/tooltip';
         <td mat-cell *matCellDef="let el">{{ el.nif }}</td>
       </ng-container>
 
-       <ng-container matColumnDef="status">
+      <ng-container matColumnDef="paidValue">
+        <th mat-header-cell *matHeaderCellDef>Valor Pago</th>
+        <td mat-cell *matCellDef="let el">{{ el.paidValue ? (el.paidValue | currency: 'EUR':'symbol') : '0,00 €' }} </td>
+      </ng-container>
+
+
+       <!-- <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef> Status </th>
         <td mat-cell *matCellDef="let el">
           <mat-icon
@@ -122,7 +155,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
             {{ el.status ? 'check_circle' : 'cancel' }}
           </mat-icon>
         </td>      
-      </ng-container>
+      </ng-container> -->
 
       <ng-container matColumnDef="comprovativo">
         <th mat-header-cell *matHeaderCellDef> Comprovativo </th>
@@ -147,7 +180,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
     </table>
 
-    @if(!data?.length) {
+    @if(!filteredData?.length) {
       <div class="empty">
         Nenhuma inscrição realizada!
       </div>
@@ -158,16 +191,21 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 </div>
   `,
   styles: [`
-      .dashboard {
-    max-width: 1100px;
-    margin: 0 auto;
-  }
+    .dashboard {
+      width: 1100px;
+      margin: 0 auto;
+    }
 
   .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 16px;
+  }
+
+  .header-total {
+    display: flex;
+    gap: 24px;
   }
 
   .header h2 {
@@ -282,12 +320,23 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     color: #f44336; // vermelho Material
   }
 
+  .export-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .export-actions button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
   `]
 })
 export class DashboardComponent implements OnInit {
   data!: Registration[];
   filteredData!: Registration[];
-  cols = ['nome', 'area', 'department', 'createdAt', 'nif', 'status', 'comprovativo', 'acoes'];
+  cols = ['nome', 'area', 'department', 'createdAt', 'nif', 'paidValue', 'comprovativo', 'acoes'];
   areas = ['Area 1', 'Area 2', 'Area 3', 'Area 4'];
   departments = ['Jovens Mulheres', 'Jovens Homens'];
 
@@ -357,6 +406,89 @@ export class DashboardComponent implements OnInit {
     this.selectedDepartment = '';
     this.order = 'desc';
     this.loadData();
+  }
+
+  getTotalPaid() {
+    return this.filteredData?.reduce((total, reg) => total + (reg.paidValue || 0), 0);
+  }
+
+  exportExcel() {
+
+    const exportData = this.data.map(reg => ({
+      Nome: reg.name,
+      Área: reg.organization.area,
+      Departamento: reg.department,
+      NIF: reg.nif,
+      'Data Criação': new Date(reg.createdAt).toLocaleDateString('pt-PT'),
+      'Valor Pago': reg.paidValue || 0,
+      'Valor a Pagar': reg.valueToPay || 0,
+      Status: reg.status ? 'Confirmado' : 'Pendente'
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      'Inscrições'
+    );
+
+    const excelBuffer = XLSX.write(workbook, {
+      bookType: 'xlsx',
+      type: 'array'
+    });
+
+    const file = new Blob(
+      [excelBuffer],
+      {
+        type:
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      }
+    );
+
+    saveAs(
+      file,
+      `inscricoes-${new Date().getTime()}.xlsx`
+    );
+  }
+
+  exportPdf() {
+
+    const doc = new jsPDF();
+
+    doc.setFontSize(18);
+
+    doc.text('Relatório de Inscrições', 14, 20);
+
+    const rows: string[][] = this.data.map(reg => [
+      reg.name || '',
+      reg.organization?.area || '',
+      reg.department || '',
+      reg.nif || '',
+      `${reg.paidValue || 0} €`,
+      `€${reg.valueToPay || 0}`,
+      reg.status ? 'Confirmado' : 'Pendente'
+    ]);
+
+    autoTable(doc, {
+      startY: 30,
+
+      head: [[
+        'Nome',
+        'Área',
+        'Departamento',
+        'NIF',
+        'Valor Pago',
+        'Status'
+      ]],
+      body: rows
+    });
+
+    doc.save(
+      `inscricoes-${new Date().getTime()}.pdf`
+    );
   }
 
 }
